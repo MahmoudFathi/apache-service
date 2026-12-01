@@ -1,8 +1,8 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Description: >
   demo-app-browser-testing-pipeline - builds, browser-tests and releases the Greeter demo app (app.yaml).
-  Source -> Build (unit tests, package) -> DeployTest (stack demo-app-test + website) -> BrowserTests
-  (Playwright in CodeBuild) -> Approval -> DeployProd (stack demo-app-prod + website + smoke test;
+  Source -> Build (unit tests, package) -> DeployTest (stack <AppName>-test + website) -> BrowserTests
+  (Playwright in CodeBuild) -> Approval -> DeployProd (stack <AppName>-prod + website + smoke test;
   rolls back to the last good release if any step fails).
 
 Parameters:
@@ -191,6 +191,7 @@ Resources:
         Image: aws/codebuild/standard:7.0
         EnvironmentVariables:
           - { Name: ARTIFACT_BUCKET, Value: !Ref ArtifactBucket }
+          - { Name: APP_NAME, Value: !Ref AppName }
 
   WebProject:
     Type: AWS::CodeBuild::Project

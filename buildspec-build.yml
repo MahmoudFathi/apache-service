@@ -1,7 +1,7 @@
-# demo-app-pipeline - Build stage (CodeBuild project demo-app-build)
+# Build stage (CodeBuild project <AppName>-build)
 # Runs the Lambda unit tests, packages app.yaml (uploads src/ to S3) and writes the parameter files
 # for the test and prod stacks. Exports VERSION (v<build number>).
-# Set on the project: ARTIFACT_BUCKET.
+# Set on the project: ARTIFACT_BUCKET, APP_NAME (defaults to demo-app when not set).
 version: 0.2
 
 env:
@@ -24,8 +24,8 @@ phases:
     on-failure: ABORT
     commands:
       - aws cloudformation package --template-file app.yaml --s3-bucket $ARTIFACT_BUCKET --s3-prefix lambda --output-template-file packaged.yaml
-      - printf '{"Parameters":{"EnvName":"test","AppVersion":"%s"},"Tags":{"app":"demo-app","env":"test"}}' $VERSION > test-params.json
-      - printf '{"Parameters":{"EnvName":"prod","AppVersion":"%s"},"Tags":{"app":"demo-app","env":"prod"}}' $VERSION > prod-params.json
+      - printf '{"Parameters":{"AppName":"%s","EnvName":"test","AppVersion":"%s"},"Tags":{"app":"%s","env":"test"}}' ${APP_NAME:-demo-app} $VERSION ${APP_NAME:-demo-app} > test-params.json
+      - printf '{"Parameters":{"AppName":"%s","EnvName":"prod","AppVersion":"%s"},"Tags":{"app":"%s","env":"prod"}}' ${APP_NAME:-demo-app} $VERSION ${APP_NAME:-demo-app} > prod-params.json
 
 reports:
   unit-tests:
